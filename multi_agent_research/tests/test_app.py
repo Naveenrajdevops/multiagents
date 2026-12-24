@@ -391,3 +391,26 @@ def test_courtroom_mode_pro_con_lawyers_and_judge(tmp_path: Path):
         assert "ProLawyerAgent" in saved_agents
         assert "ConLawyerAgent" in saved_agents
         assert "JudgeAgent" in saved_agents
+
+
+def test_netlify_handler_health_and_research():
+    from netlify.functions.api import handler
+
+    event = {
+        "version": "2.0",
+        "routeKey": "GET /api/health",
+        "rawPath": "/api/health",
+        "rawQueryString": "",
+        "headers": {"host": "multi-agent-assistant.netlify.app"},
+        "requestContext": {
+            "http": {
+                "method": "GET",
+                "path": "/api/health",
+                "sourceIp": "127.0.0.1",
+            }
+        },
+        "isBase64Encoded": False,
+    }
+    response = handler(event, {})
+    assert response["statusCode"] == 200
+    assert '"model_loaded":true' in response["body"].replace(" ", "")

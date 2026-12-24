@@ -3,13 +3,26 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
+import tempfile
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-DEFAULT_DB_PATH = Path(__file__).resolve().parent / "research.db"
+
+def get_default_db_path() -> Path:
+    """Return writable SQLite path, using /tmp on serverless platforms like Netlify."""
+    env_path = os.environ.get("RESEARCH_DB_PATH")
+    if env_path:
+        return Path(env_path)
+    if os.environ.get("NETLIFY") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+        return Path(tempfile.gettempdir()) / "research.db"
+    return Path(__file__).resolve().parent / "research.db"
+
+
+DEFAULT_DB_PATH = get_default_db_path()
 
 
 def _connect(db_path: str | Path = DEFAULT_DB_PATH) -> sqlite3.Connection:

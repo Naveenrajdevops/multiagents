@@ -1,0 +1,25 @@
+[build]
+  publish = "static"
+  functions = "netlify/functions"
+  command = "pip install -r requirements.txt && python train_model.py"
+
+[functions]
+  external_node_modules = []
+  included_files = ["data/**", "models/**", "static/**"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/favicon.ico"
+  to = "/.netlify/functions/api/favicon.ico"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
